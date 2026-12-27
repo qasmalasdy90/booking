@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لوحة إدارة المكتب</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--text:#172033;--muted:#667085;--line:#d5dbea;--brand1:#075e54;--brand2:#128c7e;--accent:#25d366;--danger:#c62828;--inputBg:#eef7f2;
+padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1420;--card:#171f2e;--text:#e8edf7;--muted:#9aa6bd;--line:#2b354a;--inputBg:#1c2b26}}
+:root[data-theme="dark"]{--bg:#0f1420;--card:#171f2e;--text:#e8edf7;--muted:#9aa6bd;--line:#2b354a;--inputBg:#1c2b26}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(135deg,var(--brand1),var(--brand2));color:#fff;padding:22px 18px;text-align:center;padding-top:calc(22px + env(safe-area-inset-top,0px))}
+header h1{margin:0;font-size:22px}
+.container{max-width:900px;margin:auto;padding:18px}
+.card{background:var(--card);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 5px 20px #00000014}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;margin:5px 0 12px;font:inherit;background:var(--inputBg);color:var(--text)}
+label{font-weight:bold;font-size:13px;display:inline-block;background:linear-gradient(135deg,var(--brand1),var(--brand2));color:#fff;padding:5px 14px;border-radius:14px;margin-bottom:4px}
+button{border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:bold;font-family:inherit}
+.btn{background:var(--accent);color:#fff}
+.btn-del{background:var(--danger);color:#fff}
+.btn-edit{background:#eef2f8;color:var(--text);border:1px solid var(--line)}
+.tabs{display:flex;gap:10px;margin-bottom:16px}
+.tab{flex:1;padding:12px;text-align:center;background:var(--card);border-radius:12px;cursor:pointer;font-weight:bold;color:var(--muted)}
+.tab.active{background:var(--brand1);color:#fff}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font-size:14px}
+.hidden{display:none!important}
+.prodRow{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.prodRow img{width:56px;height:56px;object-fit:cover;border-radius:10px;background:#e9eef5}
+.prodInfo{flex:1}
+.prodInfo b{display:block}
+.prodBtns{display:flex;gap:6px}
+.row2{display:flex;gap:10px}
+.row2>div{flex:1}
+.muted{color:var(--muted);font-size:13px}
+#loginBox{max-width:340px;margin:60px auto}
+.catGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:6px 0 10px}
+.catCard{border-radius:18px;padding:22px 14px;text-align:center;cursor:pointer;box-shadow:0 6px 18px #00000022;transition:transform .15s;color:#fff}
+.delX{position:absolute;top:8px;left:8px;width:24px;height:24px;border-radius:50%;background:#00000055;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;z-index:2}
+.addRow{display:flex;gap:8px;margin-top:6px}
+.addRow input{margin:0}
+.addRow .btn{white-space:nowrap}
+.catCard:active{transform:scale(0.97)}
+.catIcon{width:52px;height:52px;margin:0 auto 10px}
+.catIcon svg{width:100%;height:100%}
+.catName{font-size:15px;font-weight:bold}
+.catCount{font-size:12px;opacity:0.9;margin-top:4px}
+.backBar{display:inline-block;color:var(--brand1);font-weight:bold;cursor:pointer;margin-bottom:14px;padding:9px 18px;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:0 3px 10px #00000014}
+.navHead{font-size:19px;font-weight:bold;margin:4px 0 14px;padding:10px 14px;border-radius:12px;color:#fff}
+#formTitle{display:inline-block;background:linear-gradient(135deg,var(--brand1),var(--brand2));color:#fff;padding:9px 18px;border-radius:12px;font-size:17px;margin:4px 0 14px}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr)}
+.siteCard{border:2px dashed var(--brand2)}
+.siteCard h3{margin:0 0 8px}
+.okMsg{color:#1b7f3b;font-weight:bold;font-size:14px;margin-top:8px}
+.errMsg{color:var(--danger);font-weight:bold;font-size:14px;margin-top:8px}
+.bigBtn{width:100%;font-size:17px;padding:14px;margin-top:10px}
+.secHead{font-weight:bold;font-size:16px;margin:18px 0 8px;padding:8px 14px;border-radius:10px;color:#fff;background:linear-gradient(135deg,#6a11cb,#2575fc)}
+.cRow{display:grid;grid-template-columns:1.2fr 1fr auto auto;gap:6px;align-items:center;margin-bottom:6px}
+.cRow input{margin:0;padding:8px}
+.cRow .hot{font-size:12px;white-space:nowrap;display:flex;align-items:center;gap:3px}
+.cRow .hot input{width:auto}
+.cRow .btn-del{padding:8px 10px}
+.offRow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.offRow img,.offRow .noimg{width:50px;height:50px;border-radius:10px;object-fit:cover;background:#e9eef5;display:flex;align-items:center;justify-content:center}
+.offRow .t{flex:1}
+.saveBar{position:fixed;bottom:10px;left:10px;right:10px;z-index:50;text-align:center;padding:10px;border-radius:12px;color:#fff;background:#1b7f3b}.saveBar.bad{background:#c62828}.saveBar.wait{background:#8a6d00}.hSub{margin-top:6px;font-size:14px}
+</style>
+</head>
+<body>
+
+<header><h1 id="hName">لوحة إدارة المكتب</h1><div id="hSub" class="hSub"></div></header>
+<div id="saveBar" class="saveBar hidden"></div>
+
+<div class="container">
+
+<div id="loginBox" class="card">
+ <label>الرقم السري</label>
+ <input id="pwInput" type="password" inputmode="numeric" dir="ltr" onkeydown="if(event.key==='Enter')checkLogin()">
+ <button class="btn" style="width:100%" onclick="checkLogin()">دخول</button>
+</div>
+
+<div id="adminArea" class="hidden">
+ <div class="card siteCard">
+  <h3>🔗 صفحة الزبون</h3>
+  <div class="muted">دز هذا الرابط لزبائنك. أي شي تحفظه هنا يطلع إلهم مباشرة.</div>
+  <input id="custLink" readonly dir="ltr">
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="copyLink()">نسخ الرابط</button><button class="btn-edit" onclick="waLink()">دزّه بالواتساب</button><button class="btn-edit" onclick="window.open(document.getElementById('custLink').value,'_blank')">فتح</button><button class="btn-del" onclick="logout()">🚪 تسجيل خروج</button></div>
+  <div class="muted" id="siteStatus"></div>
+ </div>
+ <div class="tabs">
+  <div class="tab active" id="tabBtnCust" onclick="showTab('cust')">الزباين المسجلين</div>
+  <div class="tab" id="tabBtnProd" onclick="showTab('prod')">إدارة السلع</div>
+  <div class="tab" id="tabBtnOffers" onclick="showTab('offers')">🔥 العروض</div>
+  <div class="tab" id="tabBtnSet" onclick="showTab('set')">⚙️ إعدادات الموقع</div>
+ </div>
+
+ <div id="tabCust">
+  <div class="card">
+   <button class="btn-edit" onclick="loadCustomers()">تحديث القائمة 🔄</button>
+   <div id="custStatus" class="muted"></div>
+   <table id="custTable"><thead><tr><th>التاريخ</th><th>الاسم</th></tr></thead><tbody></tbody></table>
+  </div>
+ </div>
+
+ <div id="tabOffers" class="hidden">
+  <div class="card">
+   <h3 style="margin-top:0;display:inline-block;background:linear-gradient(135deg,var(--brand1),var(--brand2));color:#fff;padding:9px 18px;border-radius:12px;font-size:17px">إضافة عرض جديد</h3>
+   <div class="muted" style="margin-bottom:10px">العروض اللي تضيفها هنا تطلع بشريط العروض بالتناوب ويا السلع (كل ساعتين عرض منها). والسلع المنشورة تطلع بالشريط بروحها.</div>
+   <label>نص العرض</label><input id="oTitle" placeholder="مثال: راوتر تبيلنك wr840 وياه كيبل مجاناً">
+   <label>السعر</label><input id="oPrice" placeholder="مثال: 25 الف">
+   <label>صورة العرض (اختياري)</label><input type="file" id="oImage" accept="image/*" onchange="onOfferImage(event)">
+   <div id="oImgPreview" class="muted"></div>
+   <button class="btn" onclick="addOffer()">+ إضافة العرض</button>
+   <hr style="margin:18px 0;border:none;border-top:1px solid var(--line)">
+   <div id="offerList"></div>
+  </div>
+ </div>
+
+ <div id="tabSet" class="hidden">
+  <div class="card">
+   <div class="muted" style="margin-bottom:10px">هاي معلومات المكتب اللي تطلع للزبون. عدّلها واضغط حفظ.</div>
+   <div id="setForm"></div>
+   <button class="btn bigBtn" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+   <div id="setMsg"></div>
+  </div>
+ </div>
+
+ <div id="tabProd" class="hidden">
+  <div class="card" id="prodNavCard">
+   <div id="prodNav"></div>
+  </div>
+ </div>
+</div>
+</div>
+
+<script>var SB_URL="https://uruscvfqeolxljrpxnff.supabase.co", SB_KEY="sb_publishable_jrfXmJdiBwP1wurqb4i9lw_sx6WqIEB";
+var SID=(new URLSearchParams(location.search).get("s")||"").replace(/[^A-Za-z0-9_-]/g,"");
+function rpc(fn,args){
+ return fetch(SB_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(args||{})})
+  .then(function(r){ return r.text().then(function(t){ if(!r.ok) throw new Error(t); return t?JSON.parse(t):null; }); });
+}
+function one(v,k){ if(Array.isArray(v)) v=v[0]; if(v&&typeof v==="object"&&k in v) v=v[k]; return v; }
+function officeInfo(){
+ return rpc("shop_public",{p_shop:SID}).then(function(r){
+  var shop=Array.isArray(r)?r[0]:r; if(!shop) return null;
+  return Promise.all([
+   rpc("shop_owner",{p_shop:SID}).then(function(v){ return one(v,"shop_owner")||""; }).catch(function(){ return ""; }),
+   rpc("shop_more_get",{p_shop:SID}).then(function(v){ return one(v,"shop_more_get")||{}; }).catch(function(){ return {}; })
+  ]).then(function(x){
+   var phone=shop.phone?Promise.resolve(shop.phone):rpc("shop_contact",{p_shop:SID}).then(function(v){ v=one(v,"shop_contact"); return (v&&v.phone)||v||""; }).catch(function(){ return ""; });
+   return phone.then(function(ph){
+    return {shop:shop, base:{name:shop.name||"", owner:String(x[0]||""), phone:String(ph||""), address:(x[1]&&x[1].address)||"", mapsUrl:""}};
+   });
+  });
+ });
+}
+
+// ==== إعدادات ====
+var DEFAULT_CATEGORIES={"أجهزة الإنترنت":["راوترات","شاحن نانو وراوتر","شاحن USB راوتر وكاميرات","كيبلات انترنت"],"أجهزة الهواتف":["شاحن تايب سي","شاحن آيفون","شاحن كالكسي","كيبل كالكسي","كيبل تايب سي","كيبل آيفون"],"أجهزة كاميرات المراقبة":["كاميرات مراقبة","أجهزة تسجيل DVR/NVR","هارد كاميرات","كيبلات كاميرات","محولات طاقة كاميرات"]};
+function loadCategories(){
+ try{
+  var saved=JSON.parse(LS.getItem("categories")||"null");
+  return (saved && Object.keys(saved).length) ? saved : JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+ }catch(e){ return JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)); }
+}
+function saveCategories(){ LS.setItem("categories",JSON.stringify(CATEGORIES)); }
+var CATEGORIES={};
+function paletteColor(name){
+ var palette=["#0d47a1","#00897b","#6d4c41","#558b2f","#f57f17","#ad1457","#4527a0","#00838f","#d84315","#2e7d32","#b71c1c","#4e342e","#37474f","#f9a825","#6a1b9a","#1565c0","#283593","#00695c","#5d4037","#c2185b"];
+ var h=0; for(var i=0;i<name.length;i++){h=(h*31+name.charCodeAt(i))>>>0;}
+ return palette[h%palette.length];
+}
+var CATEGORY_ICONS={
+"أجهزة الإنترنت":'<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="55" width="80" height="30" rx="8" fill="#fff" opacity="0.15"/><rect x="16" y="61" width="68" height="18" rx="5" fill="#fff"/><circle cx="28" cy="70" r="3.5" fill="#25d366"/><circle cx="40" cy="70" r="3.5" fill="#fff" opacity="0.5"/><path d="M50 45 q0 -22 22 -22" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.9"/><path d="M50 45 q0 -34 34 -34" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.55"/><path d="M50 45 q0 -10 10 -10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>',
+"أجهزة الهواتف":'<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="32" y="12" width="36" height="76" rx="9" fill="#fff"/><rect x="37" y="22" width="26" height="48" rx="2" fill="#1565c0"/><circle cx="50" cy="78" r="4" fill="#1565c0"/></svg>',
+"أجهزة كاميرات المراقبة":'<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="40" width="16" height="13" rx="3" fill="#fff" opacity="0.55"/><rect x="20" y="30" width="58" height="32" rx="11" fill="#fff"/><circle cx="65" cy="46" r="14" fill="#c62828"/><circle cx="65" cy="46" r="7" fill="#fff"/><rect x="30" y="63" width="12" height="11" rx="2" fill="#fff" opacity="0.55"/></svg>'
+};
+var CATEGORY_COLORS={
+"أجهزة الإنترنت":"linear-gradient(135deg,#075e54,#128c7e)",
+"أجهزة الهواتف":"linear-gradient(135deg,#1565c0,#42a5f5)",
+"أجهزة كاميرات المراقبة":"linear-gradient(135deg,#263238,#c62828)"
+};
+var CATEGORY_SOLID={
+"أجهزة الإنترنت":"#075e54",
+"أجهزة الهواتف":"#1565c0",
+"أجهزة كاميرات المراقبة":"#c62828"
+};
+var SUBCAT_COLORS={
+"راوترات":"#0d47a1",
+"شاحن نانو وراوتر":"#00897b",
+"شاحن USB راوتر وكاميرات":"#6d4c41",
+"كيبلات انترنت":"#558b2f",
+"شاحن تايب سي":"#f57f17",
+"شاحن آيفون":"#ad1457",
+"شاحن كالكسي":"#4527a0",
+"كيبل كالكسي":"#00838f",
+"كيبل تايب سي":"#d84315",
+"كيبل آيفون":"#2e7d32",
+"كاميرات مراقبة":"#b71c1c",
+"أجهزة تسجيل DVR/NVR":"#4e342e",
+"هارد كاميرات":"#37474f",
+"كيبلات كاميرات":"#f9a825",
+"محولات طاقة كاميرات":"#6a1b9a"
+};
+
+var pendingProductImages=[], editingId=null, currentProducts=[];
+var CREDIT_NAV="__credit__";
+var navMain=null, navSub=null;
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(m){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m];});}
+
+function showTab(t){
+ [["cust","Cust"],["prod","Prod"],["offers","Offers"],["set","Set"]].forEach(function(x){
+  document.getElementById("tab"+x[1]).classList.toggle("hidden",t!==x[0]);
+  document.getElementById("tabBtn"+x[1]).classList.toggle("active",t===x[0]);
+ });
+ if(t==="offers") renderOffers();
+ if(t==="set") renderSettings();
+ if(t==="prod") renderProdNav();
+}
+
+function loadCustomers(){
+ var st=document.getElementById("custStatus"); st.textContent="جاري التحميل…";
+ rpc("office_customers_list",{p_shop:SID,p_pin:PIN}).then(function(list){
+  list=one(list,"office_customers_list")&&Array.isArray(list)?list:(list||[]);
+  var tbody=document.querySelector("#custTable tbody"); tbody.innerHTML="";
+  list.slice().reverse().forEach(function(row){
+   var tr=document.createElement("tr");
+   tr.innerHTML="<td>"+esc(new Date(row.created).toLocaleString("ar-IQ"))+"</td><td>"+esc(row.name)+"</td>";
+   tbody.appendChild(tr);
+  });
+  st.textContent="عدد الزباين: "+list.length;
+ }).catch(function(){ st.textContent="ما گدرت أجيب القائمة. تأكد من النت ومن ملف office.sql."; });
+}
+
+function getAllProducts(){ return JSON.parse(LS.getItem("products")||"[]"); }
+
+function renderProdNav(){
+ var el=document.getElementById("prodNav");
+ var all=getAllProducts();
+
+ if(!navMain){
+  var html='<h3>إدارة السلع - اختر القسم</h3><div class="catGrid">';
+  var cs=JSON.parse(LS.getItem("creditSections")||"null");
+  var cn=0; if(cs) Object.keys(cs).forEach(function(k){ cn+=cs[k].items.length; });
+  html+='<div class="catCard" style="background:linear-gradient(135deg,#6a11cb,#2575fc);position:relative" onclick="navToMain(CREDIT_NAV)">'+
+   '<div class="catIcon"><svg viewBox="0 0 100 100"><rect x="30" y="8" width="40" height="84" rx="9" fill="#fff"/><rect x="35" y="18" width="30" height="58" rx="2" fill="#4a00e0"/><rect x="40" y="58" width="4" height="10" fill="#fff"/><rect x="47" y="51" width="4" height="17" fill="#fff"/><rect x="54" y="43" width="4" height="25" fill="#fff"/><circle cx="50" cy="84" r="4" fill="#4a00e0"/></svg></div>'+
+   '<div class="catName">اشحن رصيدك</div><div class="catCount">'+(cs?cn+' فئة (رصيد، بلي، ببجي، فري فاير)':'جاري التحميل…')+'</div></div>';
+  Object.keys(CATEGORIES).forEach(function(main){
+   var icon=CATEGORY_ICONS[main]||"";
+   var bg=CATEGORY_COLORS[main]||paletteColor(main);
+   var count=all.filter(function(p){return p.mainCat===main;}).length;
+   html+='<div class="catCard" style="background:'+bg+';position:relative">'+
+    '<span class="delX" onclick="event.stopPropagation();deleteMainCategory(\''+esc(main).replace(/'/g,"\\'")+'\')">✕</span>'+
+    '<div onclick="navToMain(\''+esc(main).replace(/'/g,"\\'")+'\')">'+
+    '<div class="catIcon">'+icon+'</div><div class="catName">'+esc(main)+'</div><div class="catCount">'+count+' سلعة</div></div></div>';
+  });
+  html+='</div>';
+  html+='<div class="addRow"><input id="newMainInput" placeholder="اسم القسم الجديد"><button class="btn" onclick="addMainCategory()">+ إضافة قسم</button></div>';
+  el.innerHTML=html;
+  return;
+ }
+
+ if(navMain===CREDIT_NAV){
+  el.innerHTML='<div class="backBar" onclick="navBackHome()">⟵ رجوع للأقسام</div>'+
+   '<div class="navHead" style="background:linear-gradient(135deg,#6a11cb,#2575fc)">اشحن رصيدك - الفئات والأسعار</div>'+
+   '<div class="muted">عدّل الفئة والسعر، وعلّم "الأكثر طلباً" على الفئات المشهورة، واضغط حفظ.</div>'+
+   '<div id="creditEditor"></div>'+
+   '<button class="btn bigBtn" onclick="saveCredit()">💾 حفظ أسعار الرصيد</button><div id="creditMsg"></div>';
+  renderCreditEditor();
+  return;
+ }
+
+ if(navMain && !navSub){
+  var subs=CATEGORIES[navMain]||[];
+  var mc=CATEGORY_SOLID[navMain]||paletteColor(navMain);
+  var html='<div class="backBar" onclick="navBackHome()">⟵ رجوع للأقسام</div>';
+  html+='<div class="navHead" style="background:'+mc+'">'+esc(navMain)+'</div>';
+  html+='<div class="catGrid">';
+  subs.forEach(function(sub){
+   var sc=SUBCAT_COLORS[sub]||paletteColor(sub);
+   var count=all.filter(function(p){return p.mainCat===navMain && p.subCat===sub;}).length;
+   html+='<div class="catCard" style="background:'+sc+';position:relative">'+
+    '<span class="delX" onclick="event.stopPropagation();deleteSubCategory(\''+esc(sub).replace(/'/g,"\\'")+'\')">✕</span>'+
+    '<div onclick="navToSub(\''+esc(sub).replace(/'/g,"\\'")+'\')">'+
+    '<div class="catName">'+esc(sub)+'</div><div class="catCount">'+count+' سلعة</div></div></div>';
+  });
+  html+='</div>';
+  html+='<div class="addRow"><input id="newSubInput" placeholder="اسم الفرع الجديد"><button class="btn" onclick="addSubCategory()">+ إضافة فرع</button></div>';
+  el.innerHTML=html;
+  return;
+ }
+
+ // navMain && navSub: show add-form + product list scoped to this subcategory
+ var sc=SUBCAT_COLORS[navSub]||paletteColor(navSub);
+ var mc=CATEGORY_SOLID[navMain]||paletteColor(navMain);
+ var inSub=all.filter(function(p){return p.mainCat===navMain && p.subCat===navSub;});
+ currentProducts=inSub;
+ var html='<div class="backBar" onclick="navBackToMain()">⟵ رجوع لـ'+esc(navMain)+'</div>';
+ html+='<div class="navHead" style="background:'+sc+'">'+esc(navMain)+' / '+esc(navSub)+'</div>';
+ html+='<h3 id="formTitle">إضافة سلعة جديدة</h3>';
+ html+='<label>اسم السلعة</label><input id="pName">';
+ html+='<label>السعر</label><input id="pPrice">';
+ html+='<label>المواصفات</label><textarea id="pDesc" rows="2"></textarea>';
+ html+='<label>صور السلعة (تكدر تختار أكثر من صورة)</label><input type="file" id="pImage" accept="image/*" multiple onchange="onProdImageSelected(event)">';
+ html+='<div id="pImgPreview" class="muted"></div>';
+ html+='<div style="margin-top:10px;display:flex;gap:8px">';
+ html+='<button class="btn" onclick="saveProduct()">حفظ</button>';
+ html+='<button class="btn-edit hidden" id="cancelEditBtn" onclick="resetForm()">إلغاء التعديل</button>';
+ html+='</div>';
+ html+='<hr style="margin:18px 0;border:none;border-top:1px solid var(--line)">';
+ html+='<div class="muted" style="margin-bottom:8px">عدد السلع بهذا الفرع: '+inSub.length+'</div>';
+ html+='<div id="prodList">'+(inSub.map(function(p){
+  var img=p.image?'<img src="'+esc(p.image)+'">':'<div style="width:56px;height:56px;border-radius:10px;background:#e9eef5"></div>';
+  return '<div class="prodRow">'+img+'<div class="prodInfo"><b>'+esc(p.name)+'</b><span class="muted">'+esc(p.price)+'</span></div>'+
+   '<div class="prodBtns"><button class="btn-edit" onclick="editProduct(\''+esc(p.id)+'\')">تعديل</button><button class="btn-del" onclick="deleteProduct(\''+esc(p.id)+'\')">حذف</button></div></div>';
+ }).join("") || '<div class="muted">لا توجد سلع بعد بهذا الفرع</div>')+'</div>';
+ el.innerHTML=html;
+}
+
+function navToMain(main){ navMain=main; navSub=null; renderProdNav(); window.scrollTo(0,0); }
+function navToSub(sub){ navSub=sub; editingId=null; pendingProductImages=[]; renderProdNav(); window.scrollTo(0,0); }
+function navBackHome(){ navMain=null; navSub=null; renderProdNav(); }
+function navBackToMain(){ navSub=null; editingId=null; pendingProductImages=[]; renderProdNav(); }
+
+function addMainCategory(){
+ var name=document.getElementById("newMainInput").value.trim();
+ if(!name){alert("لازم تكتب اسم القسم");return;}
+ if(CATEGORIES[name]){alert("هذا القسم موجود مسبقاً");return;}
+ CATEGORIES[name]=[];
+ saveCategories();
+ renderProdNav();
+}
+function deleteMainCategory(main){
+ var count=getAllProducts().filter(function(p){return p.mainCat===main;}).length;
+ if(count>0){ alert("لازم تحذف كل سلع هذا القسم أولاً ("+count+" سلعة)"); return; }
+ if(!confirm("تأكيد حذف قسم \""+main+"\" وكل فروعه؟"))return;
+ delete CATEGORIES[main];
+ saveCategories();
+ renderProdNav();
+}
+function addSubCategory(){
+ var name=document.getElementById("newSubInput").value.trim();
+ if(!name){alert("لازم تكتب اسم الفرع");return;}
+ if((CATEGORIES[navMain]||[]).indexOf(name)!==-1){alert("هذا الفرع موجود مسبقاً");return;}
+ CATEGORIES[navMain].push(name);
+ saveCategories();
+ renderProdNav();
+}
+function deleteSubCategory(sub){
+ var count=getAllProducts().filter(function(p){return p.mainCat===navMain && p.subCat===sub;}).length;
+ if(count>0){ alert("لازم تحذف كل سلع هذا الفرع أولاً ("+count+" سلعة)"); return; }
+ if(!confirm("تأكيد حذف فرع \""+sub+"\"؟"))return;
+ CATEGORIES[navMain]=(CATEGORIES[navMain]||[]).filter(function(s){return s!==sub;});
+ saveCategories();
+ renderProdNav();
+}
+
+function onProdImageSelected(e){
+ var files=Array.prototype.slice.call(e.target.files||[]);
+ if(!files.length)return;
+ pendingProductImages=[];
+ var remaining=files.length;
+ document.getElementById("pImgPreview").textContent="جاري تجهيز الصور...";
+ files.forEach(function(file,idx){
+  var objectUrl=URL.createObjectURL(file);
+  var img=new Image();
+  img.onload=function(){
+   var size=500;
+   var scale=Math.min(size/img.width,size/img.height,1);
+   var w=img.width*scale,h=img.height*scale;
+   var canvas=document.createElement("canvas"); canvas.width=w; canvas.height=h;
+   canvas.getContext("2d").drawImage(img,0,0,w,h);
+   pendingProductImages[idx]=canvas.toDataURL("image/jpeg",0.8);
+   URL.revokeObjectURL(objectUrl);
+   remaining--;
+   if(remaining===0){
+    document.getElementById("pImgPreview").textContent="تم اختيار "+pendingProductImages.length+" صورة ✓";
+   }
+  };
+  img.src=objectUrl;
+ });
+}
+
+function editProduct(id){
+ var p=currentProducts.find(function(x){return String(x.id)===String(id);});
+ if(!p)return;
+ editingId=p.id;
+ renderProdNav();
+ document.getElementById("formTitle").textContent="تعديل سلعة";
+ document.getElementById("pName").value=p.name;
+ document.getElementById("pPrice").value=p.price;
+ document.getElementById("pDesc").value=p.desc;
+ pendingProductImages=(p.images && p.images.length)?p.images.slice():(p.image?[p.image]:[]);
+ document.getElementById("pImgPreview").textContent=pendingProductImages.length?("الصور الحالية محفوظة ("+pendingProductImages.length+") - اختر صور جديدة لتغييرها"):"";
+ document.getElementById("cancelEditBtn").classList.remove("hidden");
+ window.scrollTo(0,0);
+}
+function resetForm(){
+ editingId=null; pendingProductImages=[];
+ renderProdNav();
+}
+
+function saveProduct(){
+ var name=document.getElementById("pName").value.trim();
+ if(!name){alert("لازم تكتب اسم السلعة");return;}
+ var list=getAllProducts();
+ var data={id:editingId?editingId:Date.now(),mainCat:navMain,subCat:navSub,name:name,price:document.getElementById("pPrice").value.trim(),desc:document.getElementById("pDesc").value.trim(),images:pendingProductImages.slice(),image:pendingProductImages[0]||""};
+ if(editingId){
+  list=list.filter(function(p){return String(p.id)!==String(editingId);});
+ }
+ list.push(data);
+ LS.setItem("products",JSON.stringify(list));
+ editingId=null; pendingProductImages=[];
+ renderProdNav();
+}
+
+function deleteProduct(id){
+ if(!confirm("تأكيد حذف هذه السلعة؟"))return;
+ var list=getAllProducts();
+ list=list.filter(function(p){return String(p.id)!==String(id);});
+ LS.setItem("products",JSON.stringify(list));
+ renderProdNav();
+}
+
+// ======================= ملف الموقع: تحميل واستخراج =======================
+var SITE_TEMPLATE=null;
+var RE_CATS=/^var DEFAULT_CATEGORIES=(.*);[ \t]*$/m;
+var RE_PRODS=/^var DEFAULT_PRODUCTS = (.*);[ \t]*$/m;
+var RE_OFFERS=/^var CUSTOM_OFFERS = (.*);[ \t]*$/m;
+var RE_CREDIT=/^var CREDIT_SECTIONS = (.*);[ \t]*$/m;
+var RE_SET=/^var SITE_SETTINGS = (.*);[ \t]*$/m;
+
+function setSiteStatus(msg,ok){
+ var el=document.getElementById("siteStatus");
+ el.className=ok?"okMsg":(ok===false?"errMsg":"muted");
+ el.textContent=msg;
+}
+function loadSiteText(text,source){
+ var mc=text.match(RE_CATS), mp=text.match(RE_PRODS), mo=text.match(RE_OFFERS), mr=text.match(RE_CREDIT), ms=text.match(RE_SET);
+ if(!mc||!mp||!mo||!mr||!ms){ setSiteStatus("هذا الملف مو ملف الموقع الصحيح. ",false); return; }
+ try{
+  var cats=JSON.parse(mc[1]), prods=JSON.parse(mp[1]), offers=JSON.parse(mo[1]), credit=JSON.parse(mr[1]), sett=JSON.parse(ms[1]);
+  LS.setItem("siteSettings",JSON.stringify(sett));
+  SITE_TEMPLATE=text;
+  CATEGORIES=cats; saveCategories();
+  LS.setItem("products",JSON.stringify(prods));
+  LS.setItem("customOffers",JSON.stringify(offers));
+  LS.setItem("creditSections",JSON.stringify(credit));
+  navMain=null; navSub=null; renderProdNav(); renderOffers(); renderSettings();
+  }catch(e){ setSiteStatus("صار خطأ بقراءة الملف: "+e.message,false); }
+}
+// ======================= العروض =======================
+var pendingOfferImg="";
+function onOfferImage(e){
+ var file=e.target.files[0]; if(!file) return;
+ var url=URL.createObjectURL(file), img=new Image();
+ img.onload=function(){
+  var size=300, sc=Math.min(size/img.width,size/img.height,1);
+  var c=document.createElement("canvas"); c.width=img.width*sc; c.height=img.height*sc;
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  pendingOfferImg=c.toDataURL("image/jpeg",0.8);
+  document.getElementById("oImgPreview").textContent="تم اختيار الصورة ✓";
+  URL.revokeObjectURL(url);
+ };
+ img.src=url;
+}
+function getOffers(){ return JSON.parse(LS.getItem("customOffers")||"[]"); }
+function addOffer(){
+ var t=document.getElementById("oTitle").value.trim();
+ if(!t){ alert("اكتب نص العرض"); return; }
+ var list=getOffers();
+ list.push({title:t, price:document.getElementById("oPrice").value.trim(), img:pendingOfferImg});
+ LS.setItem("customOffers",JSON.stringify(list));
+ document.getElementById("oTitle").value=""; document.getElementById("oPrice").value="";
+ document.getElementById("oImage").value=""; document.getElementById("oImgPreview").textContent=""; pendingOfferImg="";
+ renderOffers();
+}
+function deleteOffer(i){
+ if(!confirm("تأكيد حذف هذا العرض؟")) return;
+ var list=getOffers(); list.splice(i,1);
+ LS.setItem("customOffers",JSON.stringify(list));
+ renderOffers();
+}
+function renderOffers(){
+ var list=getOffers();
+ var html='<div class="muted" style="margin-bottom:8px">عدد العروض: '+list.length+'</div>';
+ html+=list.map(function(o,i){
+  return '<div class="offRow">'+(o.img?'<img src="'+esc(o.img)+'">':'<div class="noimg">🔥</div>')+
+   '<div class="t"><b>'+esc(o.title)+'</b><div class="muted">'+esc(o.price||"")+'</div></div>'+
+   '<button class="btn-del" onclick="deleteOffer('+i+')">حذف</button></div>';
+ }).join("") || '<div class="muted">ماكو عروض خاصة بعد.</div>';
+ document.getElementById("offerList").innerHTML=html;
+}
+
+// ======================= أسعار الرصيد =======================
+var creditDraft=null;
+function renderCreditEditor(){
+ var box=document.getElementById("creditEditor");
+ creditDraft=JSON.parse(LS.getItem("creditSections")||"null");
+ if(!creditDraft){ box.innerHTML='<div class="errMsg">بعدها ما تحمّلت. حدّث الصفحة.</div>'; return; }
+ var html="";
+ Object.keys(creditDraft).forEach(function(k){
+  var sec=creditDraft[k];
+  html+='<div class="secHead">'+esc(sec.name)+(sec.companies?' (آسيا، زين، كورك)':'')+'</div>';
+  html+='<div class="cRow muted"><span>الفئة</span><span>سعر البيع (دينار)</span><span></span><span></span></div>';
+  sec.items.forEach(function(it,i){
+   html+='<div class="cRow">'+
+    '<input value="'+esc(it.label)+'" oninput="creditDraft[\''+k+'\'].items['+i+'].label=this.value">'+
+    '<input type="number" inputmode="numeric" value="'+esc(it.price)+'" oninput="creditDraft[\''+k+'\'].items['+i+'].price=Number(this.value)||0">'+
+    '<label class="hot" style="background:none;color:var(--text);padding:0"><input type="checkbox" '+(it.hot?'checked':'')+' onchange="creditDraft[\''+k+'\'].items['+i+'].hot=this.checked">الأكثر طلباً</label>'+
+    '<button class="btn-del" onclick="removeCreditItem(\''+k+'\','+i+')">✕</button></div>';
+  });
+  html+='<button class="btn-edit" onclick="addCreditItem(\''+k+'\')">+ إضافة فئة</button>';
+ });
+ box.innerHTML=html;
+}
+function addCreditItem(k){ creditDraft[k].items.push({label:"",price:0}); LS.setItem("creditSections",JSON.stringify(creditDraft)); renderCreditEditor(); }
+function removeCreditItem(k,i){
+ if(!confirm("تأكيد حذف هذه الفئة؟")) return;
+ creditDraft[k].items.splice(i,1); LS.setItem("creditSections",JSON.stringify(creditDraft)); renderCreditEditor();
+}
+function saveCredit(){
+ var bad=false;
+ Object.keys(creditDraft).forEach(function(k){
+  creditDraft[k].items=creditDraft[k].items.filter(function(it){ return String(it.label).trim(); });
+  creditDraft[k].items.forEach(function(it){ if(!it.hot) delete it.hot; if(!it.price) bad=true; });
+ });
+ LS.setItem("creditSections",JSON.stringify(creditDraft));
+ renderCreditEditor();
+ var m=document.getElementById("creditMsg");
+ m.className=bad?"errMsg":"okMsg";
+ m.textContent=bad?"تم الحفظ، بس أكو فئة سعرها صفر، صححها.":"✅ تم حفظ الأسعار.";
+}
+
+// ======================= إعدادات الموقع =======================
+var SET_FIELDS=[
+ ["name","اسم المكتب (يطلع فوق الموقع)","text"],
+ ["owner","اسم صاحب المكتب","text"],
+ ["tagline","الكتابة تحت الاسم","text"],
+ ["phone","رقم الهاتف والواتساب","tel"],
+ ["address","العنوان","text"],
+ ["hours","أوقات الدوام (تطلع بقسم الرصيد)","text"],
+ ["mapsUrl","رابط الموقع على الخريطة","url"],
+ ["internetUrl","رابط زر الدخول للإنترنت","url"],
+ ["offerSeconds","العروض تتبدل كل كم ثانية","number"]
+];
+function renderSettings(){
+ var box=document.getElementById("setForm"); if(!box) return;
+ var S=JSON.parse(LS.getItem("siteSettings")||"null");
+ if(!S){ box.innerHTML='<div class="errMsg">بعدها ما تحمّلت. حدّث الصفحة.</div>'; return; }
+ box.innerHTML=SET_FIELDS.map(function(f){
+  return '<label>'+esc(f[1])+'</label><input id="set_'+f[0]+'" type="'+f[2]+'" value="'+esc(S[f[0]])+'"'+(f[2]==="number"?' min="1" max="60"':'')+'>';
+ }).join("");
+}
+function saveSettings(){
+ var S=JSON.parse(LS.getItem("siteSettings")||"null");
+ var m=document.getElementById("setMsg");
+ if(!S){ m.className="errMsg"; m.textContent="بعدها ما تحمّلت. حدّث الصفحة."; return; }
+ SET_FIELDS.forEach(function(f){
+  var v=document.getElementById("set_"+f[0]).value.trim();
+  S[f[0]] = f[2]==="number" ? (Math.max(1,Math.min(60,Number(v)||3))) : v;
+ });
+ if(!/^0?7\d{9}$/.test(S.phone.replace(/\s/g,""))){ m.className="errMsg"; m.textContent="رقم الهاتف لازم يكون مثل 07705663837"; return; }
+ LS.setItem("siteSettings",JSON.stringify(S));
+ m.className="okMsg"; m.textContent="✅ تم حفظ الإعدادات.";
+}
+
+// ======================= الحفظ بقاعدة البيانات =======================
+var PIN="", MEM={}, LOADING=true, BASE=null, TPL_SET=null, timers={}, pending={}, chain=Promise.resolve();
+var SYNC={products:"products",categories:"categories",customOffers:"offers",creditSections:"credit",siteSettings:"settings"};
+var LS={
+ getItem:function(k){ return Object.prototype.hasOwnProperty.call(MEM,k)?MEM[k]:null; },
+ setItem:function(k,v){ v=String(v); var same=MEM[k]===v; MEM[k]=v; if(!LOADING&&!same&&SYNC[k]) push(k); },
+ removeItem:function(k){ delete MEM[k]; }
+};
+function bar(t,c){ var b=document.getElementById("saveBar"); b.textContent=t; b.className="saveBar"+(c?" "+c:""); }
+function push(k){
+ pending[k]=true; bar("جاري الحفظ…","wait"); clearTimeout(timers[k]);
+ timers[k]=setTimeout(function(){ chain=chain.then(function(){ return send(k); }); },500);
+}
+function send(k){
+ var sent=MEM[k], v=JSON.parse(sent);
+ if(k==="siteSettings"){ var d={}, def=Object.assign({},TPL_SET,BASE); Object.keys(v).forEach(function(f){ if(v[f]!==def[f]) d[f]=v[f]; }); v=d; }
+ return rpc("office_save",{p_shop:SID,p_pin:PIN,p_key:SYNC[k],p_value:v}).then(function(){
+  if(MEM[k]===sent) delete pending[k];
+  if(!Object.keys(pending).length){ bar("✅ انحفظ وطلع للزبون"); setTimeout(function(){ if(!Object.keys(pending).length) document.getElementById("saveBar").className="saveBar hidden"; },2500); header(); }
+ }).catch(function(){
+  bar("❌ ما انحفظ. تأكد من النت. اضغط هنا حتى أعيد المحاولة.","bad");
+  document.getElementById("saveBar").onclick=function(){ Object.keys(pending).forEach(push); };
+ });
+}
+window.addEventListener("beforeunload",function(e){ if(Object.keys(pending).length){ e.preventDefault(); e.returnValue=""; } });
+function header(){
+ var S=JSON.parse(MEM.siteSettings||"null")||BASE;
+ document.getElementById("hName").textContent=S.name||"المكتب";
+ document.getElementById("hSub").textContent=[S.owner?"لصاحبه "+S.owner:"",S.phone,S.address].filter(Boolean).join(" · ");
+}
+function custUrl(){ return new URL("office.html?s="+SID,location.href).href; }
+function copyLink(){ var i=document.getElementById("custLink"); i.select(); (navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(function(){ document.execCommand("copy"); }).then(function(){ setSiteStatus("انتسخ الرابط ✓",true); }); }
+function waLink(){ window.open("https://wa.me/?text="+encodeURIComponent(document.getElementById("hName").textContent+": "+custUrl()),"_blank"); }
+function logout(){ if(Object.keys(pending).length&&!confirm("أكو تعديل بعده ما انحفظ. تطلع؟")) return; if(!confirm("تطلع من صفحتك؟ حتى ترجع تحتاج رقمك السري.")) return; pending={}; try{ localStorage.removeItem("pin-"+SID); }catch(e){} location.reload(); }
+function loginError(t){ var m=document.getElementById("loginMsg"); if(!m){ m=document.createElement("div"); m.id="loginMsg"; m.className="errMsg"; document.getElementById("loginBox").appendChild(m); } m.textContent=t; }
+function checkLogin(){ enter(document.getElementById("pwInput").value.trim(),true); }
+function enter(pin,typed){
+ rpc("barber_shop",{p_shop:SID,p_pin:pin}).then(function(r){
+  if(!(Array.isArray(r)?r[0]:r)){ if(typed) loginError("الرقم السري غلط."); return; }
+  PIN=pin; try{ localStorage.setItem("pin-"+SID,pin); }catch(e){}
+  return open_();
+ }).catch(function(){ loginError("ماكو اتصال، جرّب مرة ثانية."); });
+}
+function open_(){
+ return officeInfo().then(function(info){
+  BASE=info.base;
+  document.getElementById("loginBox").classList.add("hidden");
+  if(info.shop.active===false){ document.getElementById("hName").textContent=BASE.name; document.getElementById("loginBox").innerHTML='<div class="errMsg">انتهى اشتراك صفحتك. تواصل ويا الإدارة حتى تجدده.</div>'; document.getElementById("loginBox").classList.remove("hidden"); return; }
+  return Promise.all([fetch("office.html",{cache:"no-store"}).then(function(r){ if(!r.ok) throw new Error("tpl"); return r.text(); }), rpc("office_get",{p_shop:SID})]).then(function(x){
+   var data=one(x[1],"office_get")||{};
+   LOADING=true; loadSiteText(x[0],"");
+   TPL_SET=JSON.parse(MEM.siteSettings);
+   MEM.siteSettings=JSON.stringify(Object.assign({},TPL_SET,BASE,data.settings||{}));
+   Object.keys(SYNC).forEach(function(k){ if(k!=="siteSettings"&&data[SYNC[k]]) MEM[k]=JSON.stringify(data[SYNC[k]]); });
+   CATEGORIES=JSON.parse(MEM.categories); LOADING=false;
+   document.getElementById("adminArea").classList.remove("hidden");
+   document.getElementById("custLink").value=custUrl();
+   setSiteStatus("",true); header(); loadCustomers(); renderProdNav(); renderSettings();
+  });
+ }).catch(function(){ document.getElementById("loginBox").classList.remove("hidden"); loginError("ما گدرت أحمّل الصفحة. تأكد إن ملف office.html مرفوع، وحدّث."); });
+}
+if(!SID) loginError("الرابط غلط.");
+else { var saved=null; try{ saved=localStorage.getItem("pin-"+SID); }catch(e){} if(saved) enter(saved,false); }
+</script>
+<div style="text-align:center;font-size:12px;opacity:.6;padding:6px 6px 60px">تحديث <b>3.26</b></div>
+</body>
+</html>
