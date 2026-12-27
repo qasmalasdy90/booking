@@ -66,7 +66,7 @@ th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font-
 .offRow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .offRow img,.offRow .noimg{width:50px;height:50px;border-radius:10px;object-fit:cover;background:#e9eef5;display:flex;align-items:center;justify-content:center}
 .offRow .t{flex:1}
-.saveBar{position:fixed;bottom:10px;left:10px;right:10px;z-index:50;text-align:center;padding:10px;border-radius:12px;color:#fff;background:#1b7f3b}.saveBar.bad{background:#c62828}.saveBar.wait{background:#8a6d00}.hSub{margin-top:6px;font-size:14px}
+.saveBar{position:fixed;bottom:10px;left:10px;right:10px;z-index:50;text-align:center;padding:10px;border-radius:12px;color:#fff;background:#1b7f3b}.saveBar.bad{background:#c62828}.saveBar.wait{background:#8a6d00}.hSub{margin-top:6px;font-size:15px;line-height:1.9}input.offscreen{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;padding:0;margin:0;border:0}.linkCard{text-align:center;padding:14px;margin-top:18px}.linkCard h3{margin:0 0 10px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.row3 button{margin:0;padding:12px 4px;width:100%}#outBtn{display:block;margin:24px auto 4px;padding:8px 18px;font-size:13px}
 </style>
 </head>
 <body>
@@ -83,11 +83,10 @@ th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font-
 </div>
 
 <div id="adminArea" class="hidden">
- <div class="card siteCard">
-  <h3>🔗 صفحة الزبون</h3>
-  <div class="muted">دز هذا الرابط لزبائنك. أي شي تحفظه هنا يطلع إلهم مباشرة.</div>
-  <input id="custLink" readonly dir="ltr">
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="copyLink()">نسخ الرابط</button><button class="btn-edit" onclick="waLink()">دزّه بالواتساب</button><button class="btn-edit" onclick="window.open(document.getElementById('custLink').value,'_blank')">فتح</button><button class="btn-del" onclick="logout()">🚪 تسجيل خروج</button></div>
+ <div class="card linkCard">
+  <h3>📤 دز للزبون</h3>
+  <input id="custLink" readonly dir="ltr" class="offscreen" tabindex="-1">
+  <div class="row3"><button class="btn" onclick="copyLink()">نسخ الرابط</button><button class="btn-edit" onclick="waLink()">واتساب</button><button class="btn-edit" onclick="window.open(document.getElementById('custLink').value,'_blank')">فتح</button></div>
   <div class="muted" id="siteStatus"></div>
  </div>
  <div class="tabs">
@@ -95,6 +94,7 @@ th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font-
   <div class="tab" id="tabBtnProd" onclick="showTab('prod')">إدارة السلع</div>
   <div class="tab" id="tabBtnOffers" onclick="showTab('offers')">🔥 العروض</div>
   <div class="tab" id="tabBtnSet" onclick="showTab('set')">⚙️ إعدادات الموقع</div>
+  <div class="tab" id="tabBtnNet" onclick="showTab('net')" style="grid-column:1/-1">📞 تواصل ويانا</div>
  </div>
 
  <div id="tabCust">
@@ -116,6 +116,15 @@ th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font-
    <button class="btn" onclick="addOffer()">+ إضافة العرض</button>
    <hr style="margin:18px 0;border:none;border-top:1px solid var(--line)">
    <div id="offerList"></div>
+  </div>
+ </div>
+
+ <div id="tabNet" class="hidden">
+  <div class="card">
+   <div class="muted" style="margin-bottom:10px">هاي الزر الأزرق بصفحة الزبون والنافذة اللي تطلع منه. الخانة الفارغة تاخذ الكتابة الأصلية.</div>
+   <div id="netForm"></div>
+   <button class="btn bigBtn" onclick="saveNet()">💾 حفظ</button>
+   <div id="netMsg"></div>
   </div>
  </div>
 
@@ -213,12 +222,13 @@ var navMain=null, navSub=null;
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(m){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m];});}
 
 function showTab(t){
- [["cust","Cust"],["prod","Prod"],["offers","Offers"],["set","Set"]].forEach(function(x){
+ [["cust","Cust"],["prod","Prod"],["offers","Offers"],["set","Set"],["net","Net"]].forEach(function(x){
   document.getElementById("tab"+x[1]).classList.toggle("hidden",t!==x[0]);
   document.getElementById("tabBtn"+x[1]).classList.toggle("active",t===x[0]);
  });
  if(t==="offers") renderOffers();
  if(t==="set") renderSettings();
+ if(t==="net") renderNet();
  if(t==="prod") renderProdNav();
 }
 
@@ -545,7 +555,6 @@ var SET_FIELDS=[
  ["address","العنوان","text"],
  ["hours","أوقات الدوام (تطلع بقسم الرصيد)","text"],
  ["mapsUrl","رابط الموقع على الخريطة","url"],
- ["internetUrl","رابط زر الدخول للإنترنت","url"],
  ["offerSeconds","العروض تتبدل كل كم ثانية","number"]
 ];
 function renderSettings(){
@@ -597,7 +606,7 @@ window.addEventListener("beforeunload",function(e){ if(Object.keys(pending).leng
 function header(){
  var S=JSON.parse(MEM.siteSettings||"null")||BASE;
  document.getElementById("hName").textContent=S.name||"المكتب";
- document.getElementById("hSub").textContent=[S.owner?"لصاحبه "+S.owner:"",S.phone,S.address].filter(Boolean).join(" · ");
+ document.getElementById("hSub").innerHTML=[S.owner?"لصاحبه "+esc(S.owner):"",S.phone?"<span dir=ltr>"+esc(S.phone)+"</span>":"",esc(S.address||"")].filter(Boolean).map(function(x){return "<div>"+x+"</div>";}).join("");
 }
 function custUrl(){ return new URL("office.html?s="+SID,location.href).href; }
 function copyLink(){ var i=document.getElementById("custLink"); i.select(); (navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(function(){ document.execCommand("copy"); }).then(function(){ setSiteStatus("انتسخ الرابط ✓",true); }); }
@@ -626,13 +635,34 @@ function open_(){
    CATEGORIES=JSON.parse(MEM.categories); LOADING=false;
    document.getElementById("adminArea").classList.remove("hidden");
    document.getElementById("custLink").value=custUrl();
+   if(!document.getElementById("outBtn")){ var o=document.createElement("button"); o.id="outBtn"; o.className="btn-del"; o.textContent="🚪 تسجيل خروج"; o.setAttribute("onclick","logout()"); var ad=document.getElementById("adminArea"); ad.appendChild(document.querySelector(".linkCard")); ad.appendChild(o); }
    setSiteStatus("",true); header(); loadCustomers(); renderProdNav(); renderSettings();
   });
  }).catch(function(){ document.getElementById("loginBox").classList.remove("hidden"); loginError("ما گدرت أحمّل الصفحة. تأكد إن ملف office.html مرفوع، وحدّث."); });
 }
 if(!SID) loginError("الرابط غلط.");
 else { var saved=null; try{ saved=localStorage.getItem("pin-"+SID); }catch(e){} if(saved) enter(saved,false); }
+
+// ======================= تواصل ويانا =======================
+var NET_FIELDS=[["netBtn","اسم الزر الأزرق"],["netTitle","عنوان النافذة"],["netSub","الكتابة تحت العنوان"],["netText1","السطر الأول"],["netText2","السطر الثاني"],["netPhone","رقم التلفون (اتصال وواتساب)"],["netAddress","العنوان"],["netGo","كتابة زر الدخول للشبكة"],["internetUrl","رابط زر الدخول للشبكة"]];
+function netDefaults(S){ var who=S.owner||S.name; return {netBtn:"تواصل ويانا",netTitle:who+" انترنت الضوئي",netSub:"انترنت سريع ومستقر بخدمة الضوئي",netText1:"اشترك واستخدم الانترنت ويه "+who,netText2:"واحجز سلعتك من "+S.name,netPhone:S.phone,netAddress:S.address,netGo:"أنا متصل بشبكة قاسم - ادخل للإنترنت",internetUrl:""}; }
+function renderNet(){
+ var S=JSON.parse(LS.getItem("siteSettings")||"null"); if(!S) return;
+ var d=netDefaults(S);
+ document.getElementById("netForm").innerHTML=NET_FIELDS.map(function(f){
+  return '<label>'+esc(f[1])+'</label><input id="net_'+f[0]+'" value="'+esc(S[f[0]]||"")+'" placeholder="'+esc(d[f[0]]||"")+'">';
+ }).join("")+'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="net_show" style="width:auto"'+(S.netGoShow===false?"":" checked")+'> أظهر زر الدخول للشبكة</label>';
+}
+function saveNet(){
+ var S=JSON.parse(LS.getItem("siteSettings")||"null"), m=document.getElementById("netMsg"); if(!S) return;
+ var v={}; NET_FIELDS.forEach(function(f){ v[f[0]]=document.getElementById("net_"+f[0]).value.trim(); });
+ if(v.netPhone && !/^0?7\d{9}$/.test(v.netPhone.replace(/\s/g,""))){ m.className="errMsg"; m.textContent="رقم الهاتف لازم يكون مثل 07705663837"; return; }
+ if(v.internetUrl && !/^https?:\/\//i.test(v.internetUrl)){ m.className="errMsg"; m.textContent="الرابط لازم يبدي بـ http"; return; }
+ Object.assign(S,v); S.netGoShow=document.getElementById("net_show").checked;
+ LS.setItem("siteSettings",JSON.stringify(S));
+ m.className="okMsg"; m.textContent="✅ انحفظ";
+}
 </script>
-<div style="text-align:center;font-size:12px;opacity:.6;padding:6px 6px 60px">تحديث <b>3.27</b></div>
+<div style="text-align:center;font-size:12px;opacity:.6;padding:6px 6px 60px">تحديث <b>3.29</b></div>
 </body>
 </html>

@@ -234,10 +234,10 @@ footer{text-align:center;padding:25px;color:var(--muted);padding-bottom:calc(25p
 </main>
 
 <div style="text-align:center; margin:10px 15px 20px 15px;">
-	<a href="#" onclick="openNetAd();return false;" style="display:inline-block; background:#2255AA; color:#fff; width:100%; max-width:320px; font-size:16px; padding:14px; border-radius:10px; font-weight:bold; text-decoration:none; box-sizing:border-box;">استخدم الإنترنت</a>
+	<a href="#" onclick="openNetAd();return false;" style="display:inline-block; background:#2255AA; color:#fff; width:100%; max-width:320px; font-size:16px; padding:14px; border-radius:10px; font-weight:bold; text-decoration:none; box-sizing:border-box;" id="netOpen">تواصل ويانا</a>
 </div>
 <footer id="sFooter">مكتب العقيلة قاسم الأسدي</footer>
-<div style="text-align:center;font-size:12px;opacity:.6;padding:6px">تحديث <b>3.27</b></div>
+<div style="text-align:center;font-size:12px;opacity:.6;padding:6px">تحديث <b>3.29</b></div>
 <a class="waFloat sWa" href="https://wa.me/9647705663837?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85" target="_blank" rel="noopener" aria-label="واتساب">
  <svg viewBox="0 0 32 32"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.8-1.7l-.4-.3-3.8 1.2 1.2-3.7-.3-.4c-1.2-1.8-1.8-3.8-1.8-5.9C5.1 10 10 5.2 16 5.2S26.9 10 26.9 15.9 22 26.4 16 26.4zm6-7.8c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1c-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2s0-.5.1-.6l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.1-1.2 2.7 1.2 3.1 1.4 3.4c.2.2 2.3 3.5 5.6 4.9 2.8 1.1 3.3.9 3.9.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>
 </a>
@@ -266,12 +266,12 @@ footer{text-align:center;padding:25px;color:var(--muted);padding-bottom:calc(25p
  <div style="background:var(--card);color:var(--text);border-radius:18px;max-width:380px;width:100%;overflow:hidden;box-shadow:0 10px 30px #0006;text-align:center">
   <div style="background:linear-gradient(135deg,#2255AA,#128c7e);color:#fff;padding:20px 16px">
    <div style="font-size:34px">🌐</div>
-   <div style="font-size:20px;font-weight:bold;margin-top:6px"><span class="sOwner"></span> انترنت الضوئي</div>
-   <div style="font-size:14px;margin-top:6px;opacity:.95">انترنت سريع ومستقر بخدمة الضوئي</div>
+   <div style="font-size:20px;font-weight:bold;margin-top:6px" id="netTitle"></div>
+   <div style="font-size:14px;margin-top:6px;opacity:.95" id="netSub">انترنت سريع ومستقر بخدمة الضوئي</div>
   </div>
   <div style="padding:16px;line-height:1.9;font-size:15px">
-   <div>اشترك واستخدم الانترنت ويه <span class="sOwner"></span></div>
-   <div>واحجز سلعتك من <span class="sName2"></span></div>
+   <div id="netText1" style="white-space:pre-line"></div>
+   <div id="netText2" style="white-space:pre-line"></div>
    <div style="margin-top:8px">📞 <b class="sPhone">07705663837</b></div>
    <div style="font-size:13px;color:var(--muted)" class="sAddress">البصرة، بصخير، بني مالك الشمالية، قرب مدرسة الخالدين</div>
    <a class="sWa" href="https://wa.me/9647705663837" target="_blank" rel="noopener" style="display:block;background:#25d366;color:#fff;font-weight:bold;text-decoration:none;padding:12px;border-radius:10px;margin-top:12px">💬 تواصل واتساب</a>
@@ -303,6 +303,22 @@ var WA=waFromPhone(SITE_SETTINGS.phone);
  if(!S.owner) each("#sOwnerLine",function(e){ e.style.display="none"; });
  if(!S.mapsUrl) each(".sMaps",function(e){ e.style.display="none"; });
  if(!S.address) each(".sAddress",function(e){ (e.parentNode.tagName==="P"?e.parentNode:e).style.display="none"; });
+ var N=function(id){ return document.getElementById(id); };
+ var who=S.owner||S.name;
+ N("netOpen").textContent=S.netBtn||"تواصل ويانا";
+ N("netTitle").textContent=S.netTitle||(who+" انترنت الضوئي");
+ if(S.netSub) N("netSub").textContent=S.netSub;
+ N("netText1").textContent=S.netText1||("اشترك واستخدم الانترنت ويه "+who);
+ N("netText2").textContent=S.netText2||("واحجز سلعتك من "+S.name);
+ var ad=N("netAd"), np=S.netPhone||S.phone, na=S.netAddress||S.address;
+ var q=function(sel,fn){ ad.querySelectorAll(sel).forEach(fn); };
+ setTimeout(function(){
+  q(".sPhone",function(e){ e.textContent=np; });
+  q(".sTel",function(e){ e.href="tel:"+np; });
+  q(".sWa",function(e){ e.href="https://wa.me/"+waFromPhone(np); });
+  q(".sAddress",function(e){ e.textContent=na; e.style.display=na?"":"none"; });
+  q(".sNet",function(e){ if(S.netGo) e.textContent=S.netGo; if(S.netGoShow===false) e.style.display="none"; });
+ },0);
  var at=document.querySelector('meta[name="apple-mobile-web-app-title"]'); if(at) at.content=S.name;
  each(".sPhone",function(e){ e.textContent=S.phone; });
  each(".sAddress",function(e){ e.textContent=S.address; });
